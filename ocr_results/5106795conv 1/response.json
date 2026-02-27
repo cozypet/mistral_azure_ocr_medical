@@ -1,0 +1,71 @@
+{
+  "pages": [
+    {
+      "index": 0,
+      "images": [],
+      "markdown": "Chef de service\nDr Cédric Bruel\ncbruel@ghpsj.fr\n\nChef de service adjoint\nDr François Philippart\n\nMédecin adjoint\nDr Marc Tran\n\nMédecins assistants\nDr Paul Cirera\nDr Estelle Nicolas\nDr Alexia Plocque-Saldmann\n\nMédecin 24h/24h\nTel : 01 44 12 69 91\n\nSecrétariat\nreanimation-usc@ghpsj.fr\nFax : 01 44 12 73 51\n\nCécile Petit\nTel : 01 44 12 30 85\n\nVirginie Léger\nTel : 01 44 12 78 55\n\nCadre infirmier\nMathieu Airault\nTel : 01 44 12 78 57\n\nPostes de soins\nTel : 01 44 12 30 80\nTel : 01 44 12 30 81\nTel : 01 44 12 35 26\nTel : 01 44 12 37 79\n\nDestinaire principal :\n17 rue Clignancourt - 75018 PARIS\n\nDouble :\nDr - 2 bis rue de Bougainville - 75007 PARIS (Centre de Cancérologie de la Porte de Saint-Cloud)\nDr LEMOINE - Gastro-Entérologie - Hôpital Saint-Joseph - 185 rue Raymond Losserand - 75014 PARIS\n\nParis le, 23.04.25 16:17\n\nCher confrère,\nVeuillez trouver ci-joint le compte rendu d'hospitalisation de\nné(e) le\n\nVeuillez recevoir, mon cher confrère, l'expression de ma meilleure considération.\n\nDr\n\n",
+      "footer": "Hôpital Paris Saint-Joseph - SIRET 775 682 990 000 38 - FINESS 750000533 - 185, rue Raymond Losserand - 75014 PARIS\nSoutenez notre Hôpital, faites un don sur www.hpsj.fr\nPage 1/7",
+      "header": "Hôpital Paris Saint-Joseph\nRéanimation médico-chirurgicale",
+      "hyperlinks": [],
+      "tables": [],
+      "dimensions": {
+        "dpi": 200,
+        "height": 2270,
+        "width": 1600
+      }
+    },
+    {
+      "index": 1,
+      "images": [],
+      "markdown": "# Compte rendu d'hospitalisation de\n\n## Statut CRH définitif\n### DONNEES PATIENT\n\n[tbl-0.html](tbl-0.html)\n\n## ADMISSION\n\n### Hémorragie digestive.\n\nVient de **Gastro-entérologie**\nHeure admission **13.04.2025 15:35**\n\n## ANTECEDENTS\n\n### Médicaux\n- Cancer du testicule droit métastatique en rupture de suivi depuis Juillet 2023 :\n. Suivi par le Dr Delanian en 2023 (centre de Cancérologie de la Porte de Saint-Cloud), ne l'a pas revu depuis.\n. Initialement : métastases pulmonaires, ganglionnaires médiastinales, ganglionnaires rétro-péritonéales, hépatiques ; urétérohydronéphrose droite.\n. Tumorectomie testiculaire droite le 23/03/2023.\n. 3 cures de Bléomycine-Etoposide-Cisplatine de Mars à Mai 2023 puis 2 cures d'Etoposide-Cisplatine en Juin 2023.\n. TEP-scanner en Juillet 2023 montrant une régression quasi complète des lésions, avec nécessité de poursuite d'une chimiothérapie d'entretien par Etoposide.\n. En rupture de suivi depuis Juillet 2023 : n'a pas fait la cure d'entretien ni les imageries de contrôle.\n\n### Chirurgicaux\n- Tumorectomie du testicule droit (2023).\n- Pose de chambre implantable en Avril 2023 (toujours en place).\n\n### Familiaux\n- Mère : diabète de type 2.\n- Père : accident vasculaire cérébral à 55 ans.\n\n## ALLERGIES\n\n## TRAITEMENT HABITUEL\n\n## MODE DE VIE\n\nStatut mode de vie : A domicile\n\nFamille présente\n\nHabitation : Vit en appartement au 3e étage avec ascenseur avec sa mère et son frère.\n\nAide à domicile : Aucune\n\nScore ADL : 6\nScore IADL : 8\n\n## Contacts\n\nPersonne de confiance (Nom - Lien)\n\nPersonne de confiance (Téléphone)\n\n",
+      "footer": "Hôpital Paris Saint-Joseph - SIRET 775 582 990 000 38 - FINESS 750000523 - 185, rue Raymond Losserand - 75014 PARIS\nPage 2/7",
+      "header": "Hôpital Paris Saint-Joseph\nRéanimation médico-chirurgicale",
+      "hyperlinks": [],
+      "tables": [
+        {
+          "id": "tbl-0.html",
+          "content": "<table><tr><td>Age</td><td>32 ans</td><td>Taille</td><td>188 cm</td></tr><tr><td>IPP</td><td></td><td>Poids</td><td>118 kg</td></tr><tr><td>Sexe</td><td>Masculin</td><td>IMC</td><td>33,4</td></tr><tr><td>Groupe sanguin</td><td></td><td>Profession</td><td>Chauffeur livreur.</td></tr></table>",
+          "format": "html"
+        }
+      ],
+      "dimensions": {
+        "dpi": 200,
+        "height": 2276,
+        "width": 1600
+      }
+    },
+    {
+      "index": 2,
+      "images": [],
+      "markdown": "Personne à prévenir (Nom - Lien)\n\nPersonne à prévenir (Téléphone)\n\nNotes Contact\n\n[tbl-1.html](tbl-1.html)\n[tbl-2.html](tbl-2.html)\n\n",
+      "footer": "Hôpital Paris Saint-Joseph - SIRET 775 682 990 000 38 - FINESS 750000523 - 185, rue Raymond Losserand - 75014 PARIS\nSoutenez notre Hôpital, faites un don sur www.hpsj.fr\nPage 3/7",
+      "header": "Hôpital Paris Saint-Joseph\nRéanimation médico-chirurgicale",
+      "hyperlinks": [],
+      "tables": [
+        {
+          "id": "tbl-1.html",
+          "content": "<table><tr><th>Directives anticipées</th><th>Voyages récents</th></tr><tr><td>Non</td><td>Non</td></tr></table>",
+          "format": "html"
+        },
+        {
+          "id": "tbl-2.html",
+          "content": "<table><tr><th>Addictions</th><th></th><th></th></tr><tr><td>Alcool</td><td>Occasionnel</td><td></td></tr><tr><td>Stupéfiants</td><td></td><td></td></tr><tr><td>Stupéfiants: Type - Notes</td><td>Non</td><td>Cannabis 5 joints/j pendant 10 ans.</td></tr><tr><td>Tabac</td><td>Oui</td><td></td></tr><tr><td>Tabac / Année</td><td>13</td><td></td></tr></table>",
+          "format": "html"
+        }
+      ],
+      "dimensions": {
+        "dpi": 200,
+        "height": 2278,
+        "width": 1600
+      }
+    }
+  ],
+  "model": "mistral-document-ai-2512",
+  "document_annotation": null,
+  "usage_info": {
+    "pages_processed": 3,
+    "doc_size_bytes": 871129,
+    "pages_processed_annotation": 0
+  },
+  "content_filter_results": null
+}

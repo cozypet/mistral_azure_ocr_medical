@@ -1,0 +1,113 @@
+{
+  "pages": [
+    {
+      "index": 0,
+      "images": [],
+      "markdown": "1, rue Gustave Eiffel\n94000 CRETEIL\n01.49.81.21.11\n\nMadame Docteur Marianne |\nCDS MUNICIPAL F DEWERPE\n64 AVENUE GEORGES GOSNAT\n94200 IVRY SUR SEINE\n\nDMU Médecine\nService de Cardiologie\nPr Emmanuel TEIGER\nChef de Service\n\nCritée de Soins\nIntensifs de Cardiologie\n\nSOS ENDOCARDITE\n\nSOS EMBOLIE\nPULMONAIRE\n\nPr Pascal LIM\n\nSecrétariat :\nMme E.CHUPIN\nTel : 01.45.17.83.51\nMail : elodie.chaupin@aphp.fr\nMme A.MARQUETTE\nTel:0145178351\nMail:alexie.marquette@aphp.fr\n\nDr R. HUGUET (PH)\nDr D. AOUATE (PH\nDr C.BOYER (CCA)\nDr M.KHOURY (CCA)\nDr A. BEN YOUNES (AHS)\n\nRéférences : DSM/DSM\n\nCRETEIL, le 15/04/2025\n\nCOMPTE RENDU D'HOSPITALISATION du 13/04/2025 au 15/04/2025\n\n# MOTIF D'HOSPITALISATION\n\nMadame , née le 14/10/1952, âgée de 72 ans, a été hospitalisée du 13/04/2025 au 15/04/2025 pour Syncope - Suspicion de BAVc.\nMode de sortie : Domicile\n\n# MODE DE VIE\n\nVit en appartement au 3ème étage sans ascenseur\nVeuve depuis 1 an\nAutonomie relative\nOriginaire de Tunisie\n\n# ANTÉCÉDENTS\n\nAntécédents médicaux :\n- Cancer du sein droit en 2008 opéré par mastectomie en 2015\n- Cancer du sein gauche en 2024 traité par radiothérapie et Tamoxifène\n- Diabète de type 2 non insulino-dépendant\n- Asthme\n- Allergie: Pollens\n\nAntécédents chirurgicaux :\n- Cataracte sénile, sans précision (H259).\n\n# TRAITEMENT A L'ENTRÉE\n\nMetformine 1000mg: 1-1-1\nTahor 10mg: 1 cp le soir\nTamoxifen\nVentoline\nAspegic 100mg : 1-0-0\nCardensiel 2.5mg: 1/2 cp le midi\n\nPat.:\nImprimé le 15/04/2025 17:11\nCRH SERVICE HMN CARDIO HC SI CARDIO - BATH 12E R\n\n1/6",
+      "footer": null,
+      "header": "ASSISTANCE PUBLIQUE\nHÔPITAUX DE PARIS\n\nHôpital\nHenri-Mondor\nAP-HP",
+      "hyperlinks": [],
+      "tables": [],
+      "dimensions": {
+        "dpi": 200,
+        "height": 2338,
+        "width": 1654
+      }
+    },
+    {
+      "index": 1,
+      "images": [],
+      "markdown": "Furosemide 40mg 1-0-0\nLercanidipine 20mg: 1-0-0\nTriatec 1.25mg : 0-0-1\nCacit 500mg: 1-0-0\nZyma D 50 000 UI\nSeretide 250/25µg : 2 inhalations le matin et le soir\nThealose : 1 gtte x3/jour\n\n# RESUME CLINIQUE - HISTOIRE DE LA MALADIE\n\nCe jour, alors qu'elle sortait faire ses courses, la patiente a ressenti un accès de vertiges, suivi quelques secondes après d'une perte de connaissance brutale, avec probable atonie associée, et sans mouvement anormal retrouvé (dans le dossier du SAMU), avec reprise relativement rapide de la conscience (se souvient d'un homme et d'une femme qui l'ont réveillé avec des secousses sur les joues), puis ses premiers souvenirs remontraient à l'arrivée du SAMU. La patiente ne décrit pas de douleur thoracique, ni dyspnée, ni palpitation avant ou après la perte de connaissance.\n\nA l'arrivée du SAMU, il aurait été diagnostiqué sur le scope, mais non documenté sur un ECG, et non retrouvé à l'interrogation du scope du SAMU. La patiente est par la suite transférée à l'USIC du CHU Henri Mondor.\n\nEvaluation de la douleur : EN = 0 (évaluation du 13/4/2025 23:55)\n\n# EXAMEN CLINIQUE A L'ENTRÉE\n\nLa pression artérielle est à 141/66 mmHg, la fréquence cardiaque est à 87 bpm, la saturation est à 97 % en air ambiant.\n\nPoids 71 kg Taille 171 cm IMC 28 kg/m²\n\nPas de douleur thoracique, palpitations, lipothymies ou syncope. Dyspnée NYHA 4.\n\nAbsence de signes de bas débit.\n\nAbsence de signes d'insuffisance cardiaque droite ou gauche.\n\nL'auscultation pulmonaire est claire.\n\nLes bruits du cœur sont réguliers sans souffle.\n\nLes pouls sont perçus aux 4 membres.\n\nL'abdomen est souple indolore dépressible. Le reste de l'examen clinique est sans particularités.\n\n# EXAMENS COMPLÉMENTAIRES RÉALISÉS À L'ENTRÉE\n\n## Biologie\n\nHEMATOLOGIE - CYTOLOGIE\n\n[tbl-0.html](tbl-0.html)\n\nBIOCHIMIE\n\n[tbl-1.html](tbl-1.html)\n\n",
+      "footer": "CRH SERVICE HMN CARDIO HC SI CARDIO - BATH 12E R",
+      "header": "ASSISTANCE PUBLIQUE HÔPITAUX DE PARIS",
+      "hyperlinks": [],
+      "tables": [
+        {
+          "id": "tbl-0.html",
+          "content": "<table><tr><td colspan=\"4\">Numération</td></tr><tr><td>Compte globules</td><td>{...}</td><td>|DXH2401</td><td>|</td></tr><tr><td>Leucocytes</td><td>|Giga/1</td><td>|7.5</td><td>|4.0-10.0</td></tr><tr><td>Hématies</td><td>|Téra/1</td><td>|3.9</td><td>- |4.2-5.4</td></tr><tr><td>Hémoglobine</td><td>|g/dl</td><td>|11.5</td><td>- |12-16</td></tr><tr><td>Hématocrite</td><td>|%</td><td>|34</td><td>- |36-48</td></tr><tr><td>VGM</td><td>|f1</td><td>|86</td><td>|80-100</td></tr><tr><td>TCMH</td><td>|pg</td><td>|29</td><td>|&gt;27</td></tr><tr><td>CCMH</td><td>|g/dl</td><td>|34</td><td>|32-36</td></tr><tr><td>IDR</td><td>|%</td><td>|15</td><td>|&lt;15</td></tr><tr><td>Plaquettes</td><td>|Giga/1</td><td>|332</td><td>|150-400</td></tr><tr><td>VMP</td><td>|f1</td><td>|7.8</td><td>|7.5-11.2</td></tr></table>",
+          "format": "html"
+        },
+        {
+          "id": "tbl-1.html",
+          "content": "<table><tr><td colspan=\"4\">Examens sanguins</td></tr><tr><td>Sodium</td><td>|mmol/l</td><td>|140</td><td>|136-145</td></tr><tr><td>Potassium</td><td>|mmol/l</td><td>|3.8</td><td>|3.4-5.0</td></tr><tr><td>Chlorure</td><td>|mmol/l</td><td>|100</td><td>|98-107</td></tr><tr><td>Bicarbonate</td><td>|mmol/l</td><td>|27.0</td><td>|22.0-29.0</td></tr><tr><td>Protéines sériques</td><td>|g/L</td><td>|73</td><td>|64-83</td></tr><tr><td>Urée</td><td>|mmol/l</td><td>|10.3</td><td>|&lt;11.9</td></tr><tr><td>Créatinine</td><td>|μmol/l</td><td>|102</td><td>+ |&lt;80</td></tr><tr><td>DFG calculé par MDRD</td><td>|mL/min/...|46...²</td><td></td><td>- |&gt;90</td></tr><tr><td>DFG calculé par C...²</td><td>|mL/min/...|47...³</td><td></td><td>- |&gt;90</td></tr></table>",
+          "format": "html"
+        }
+      ],
+      "dimensions": {
+        "dpi": 200,
+        "height": 2338,
+        "width": 1654
+      }
+    },
+    {
+      "index": 2,
+      "images": [],
+      "markdown": "HEMATOLOGIE - CYTOLOGIE\n\n[tbl-2.html](tbl-2.html)\n\n## Imagerie\n\nL'ETT, réalisé par le Dr URIEN, retrouve:\n\n1) VG non dilaté (DTDVG= 5 cm), non hypertrophié (SIVd : 0.9 cm ; MVG : 94 g/m²), ressaut septal, sans autre trouble de la cinétique, FEVG préservée à 65 % en SBP. DC = 6.11 l/min, soit IC = 3.51 l/min/m².\n2) Les pressions de remplissage du ventricule gauche sont non augmentées : E/A : 0.6 ; E/E' moy : 7.6, OG non dilatée (29 ml/m²), Vmax de l'Insuffisance Tricuspide à 2.54 m/s\n3) Valve aortique est tricuspid, sclérose aortique sans Rétrécissement Aortique ni Insuffisance Aortique.\n4) Pas d'Insuffisance Mitrale.\n5) Le ventricule droit est de taille et de fonction normales (TAPSE = 2 cm, S' tricuspid = 15 cm/s). PAPs = 26mmHg + POD soit 29mmHg, sur le flux d'IT. VCI fine et compliante.\n6) Péricarde libre\n7) Aorte initiale non dilatée : Valsalva à 2.9 cm, JST à 2.6 cm, aorte tubulaire ascendante à 2.9 cm.\n\n## CONCLUSION:\n\n- FEVG préservée, pas de valvulopathie mitrale ni aortique significative.\n\n## ECG\n\nECG du SAMU: Rythme Sinusal, FC variable entre 30 et 60 bpm, axe gauche, PR &lt; 200ms, QRS élargis, aspect de Bloc de branche complet Gauche, trouble de la repolarisation secondaire. Le QTc est à 42 0ms. Passage en dysfonction sinusal avec FC = 30 bpm, et absence d'onde P bloquée.\n\nECG en USIC: RS, FC = 85 bpm, axe gauche, PR &lt; 200ms, QRS fins, trouble de la repolarisation secondaire, QTc = 470ms.\n\n## EXAMENS COMPLÉMENTAIRES RÉALISÉS PENDANT LE SÉJOUR\n\n## Autres\n\n## IMPLANTATION PACE MAKER DU 15/04/2025\n\n- ☐ Opérateurs: Dr LABBE Jean Philippe, Pr LELLOUCHE Nicolas\n- ☐ Durée procédure: 60 min, scopie : 4 min 0 s.\n- ☐ PDS total : 221 cGy.cm².\n- ☐ Air Kerma cumulé : 144 mGy.\n\nDouble badigeon à la bétadine. Antibioprophylaxie par Cefazoline 2000 mg. Après anesthésie locale, une incision est réalisée dans le sillon delto-pectoral gauche. Réalisation de la loge du stimulateur en pré-pectoral gauche. Fermeture par un surjet intradermique résorbable.\n\n### Stimulateur:\n\n- ASSURITY MRI DR ST JUDE PM2272 (St Jude) N° 5147685.\n\n### Sonde de stimulation:\n\n- SOLIA S 53cm (Biotronik) N° 8001916580.\n- SOLIA S 60cm (Biotronik) N° 8001949991.\n\n## IMPLANTATION DE L'ÉLECTRODE ATRIALE DROITE (AURICULE).\n\nUne électrode bipolaire de marque Biotronik (SOLIA S 53cm - 8001916580) a été implantée le 15/04/2025 par un abord céphalique gauche au niveau de l'auricule droit. Le seuil de stimulation est\n\n",
+      "footer": "CRH SERVICE HMN CARDIO HC SI CARDIO - BATH 12E R",
+      "header": "ASSISTANCE PUBLIQUE HÔPITAUX DE PARIS",
+      "hyperlinks": [],
+      "tables": [
+        {
+          "id": "tbl-2.html",
+          "content": "<table><tr><td colspan=\"4\">Numération</td></tr><tr><td>Compte globules (…)</td><td></td><td>DXH2401</td><td></td></tr><tr><td>Leucocytes</td><td>Giga/1</td><td>8.1</td><td>4.0-10.0</td></tr><tr><td>Hématies</td><td>Téra/1</td><td>3.8</td><td>- 4.2-5.4</td></tr><tr><td>Hémoglobine</td><td>g/dl</td><td>11.0</td><td>- 12-16</td></tr><tr><td>Hématocrite</td><td>%</td><td>32</td><td>- 36-48</td></tr><tr><td>VGM</td><td>f1</td><td>86</td><td>80-100</td></tr><tr><td>TCMH</td><td>pg</td><td>29</td><td>&gt;27</td></tr><tr><td>CCMH</td><td>g/dl</td><td>34</td><td>32-36</td></tr><tr><td>IDR</td><td>%</td><td>15</td><td>&lt;15</td></tr><tr><td>Plaquettes</td><td>Giga/1</td><td>291</td><td>150-400</td></tr><tr><td>VMP</td><td>f1</td><td>7.7</td><td>7.5-11.2</td></tr></table>",
+          "format": "html"
+        }
+      ],
+      "dimensions": {
+        "dpi": 200,
+        "height": 2338,
+        "width": 1654
+      }
+    },
+    {
+      "index": 3,
+      "images": [],
+      "markdown": "de 0,6 Volts pour 0,4 ms. L'impédance de stimulation est de 525 Ohms. La détection est de 1,7 mV.\n\n## IMPLANTATION DE L'ELECTRODE VENTRICULAIRE DROITE (SEPTUM MID)\n\nUne électrode de marque Biotronik (SOLIA S 60cm - 8001949991) a été implantée le 15/04/2025 par un abord céphalique gauche au niveau du ventricule droit (septum mid). Le seuil de stimulation est de 0,5 Volts pour 0,5 ms. L'impédance de stimulation est de 689 Ohms. La détection bipolaire est de 6,7 mV.\n\n## IMPLANTATION DU STIMULATEUR CARDIAQUE\n\nUN STIMULATEUR CARDIAQUE DE MARQUE ST JUDE (ASSURITY MRI DR PM2272 - 5147685) A ÉTÉ IMPLANTE LE 15/04/2025 DANS UNE LOGE PRÉ-PECTORALE GAUCHE.\n\n## ÉVOLUTION\n\n### a été hospitalisée pour implantation d'un stimulateur cardiaque double chambre pour bloc atrioventriculaire sur coeur sain\n\nA l'arrivée en USIC, la patiente est stable sur le plan hémodynamique et euphéique en air ambiant. L'ECG retrouve un rythme sinusal et régulier à 71 bpm, PR 200 ms, BBG complet QRS 140 ms, pas de troubles de la repolarisation. L'ETT retrouve un ventricule gauche non dilaté, non hypertrophie de fonction systolique segmentaire et globale préservée à 65% et une absence de valvulopathie significative.\n\nGeste réalisé le 15/04/2025 : implantation d'un boîtier de marque Saint-Jude.\n\nAbsence de pneumothorax et sondes en place à la radiographie thoracique de J1.\n\nAbsence de saignement ou hématome de loge.\n\nContrôle du boîtier le 15/04 par le Dr BIA :\n\n- Sonde OD : détection 3.4mV, impédance 550 ohms, seuil de stimulation 0.75V0.4ms\n- Sonde VD : détection 5.5mV, impédance 580 ohms, seuil de stimulation 0.5V0.4ms\n- Programmation : DDD 60-130bpm\n\nL'ECG de sortie montre un rythme sinusal 79bpm, BAV 1, BBG complet avec axe hypergauche\n\nAblation du pansement compressif le 17/04 par IDE.\n\nRéfection du pansement tous les 2 jours par IDE jusqu'à cicatrisation, environ 10 jours. Fils résorbables, pas de nécessité d'ablation.\n\nSur le plan thérapeutique: arrêt du cardensiel et du furosemide.\n\nRetour à domicile le 16/04/25.\n\nConsultation de rythmologie pour contrôle du boîtier dans 6 mois avec le Pr Lellouche.\n\nPoursuite du suivi avec le cardiologue traitant.\n\n## Prescriptions de sortie\n\n## Médicaments\n\nMETFORMINE 1000 mg : 1 comprimé le matin, 1 comprimé le midi et 1 comprimé le soir\nLERCANIDIPINE 20 mg : 1 comprimé le matin\nRAMIPRIL 1.25 mg : 1 comprimé le soir\nATORVASTATINE 10 mg : 1 comprimé le soir\nLercanidipine 20mg: 1 cp matin\nAspegic 100mg : 1 cp matin\n\nSeretide 250/25µg : 2 inhalations le matin et le soir\nThealose : 1 gtte x3/jour\n\nCardensiel 2.5mg: arrêt\n\n",
+      "footer": "CRH SERVICE HMN CARDIO HC SI CARDIO - BATH 12E R",
+      "header": "ASSISTANCE PUBLIQUE HÔPITAUX DE PARIS",
+      "hyperlinks": [],
+      "tables": [],
+      "dimensions": {
+        "dpi": 200,
+        "height": 2338,
+        "width": 1654
+      }
+    },
+    {
+      "index": 4,
+      "images": [],
+      "markdown": "Furosemide 40mg: arrêt\n\nQSP 6 mois\n\nSoins infirmiers\n\n## ORDONNANCE POUR SOINS LOCAUX POST-POSE DE DÉFIBRILLATEUR OU DE STIMULATEUR CARDIAQUE\n\nPour l'application de soins locaux sur la cicatrice opératoire tous les 2 jours pendant 10 jours suivant l'intervention:\n\n- 1 flacon de BISEPTINE 500ml pour application locale.\n- 1 boîte de 50 compresses stériles 10x10cm.\n- 1 boîte de pansements MEDIPORE + Pad (avec compresse intégrée).\n\nQSP 1 mois\n\n## ORDONNANCE POUR SOINS LOCAUX POST-POSE DE DÉFIBRILLATEUR OU DE STIMULATEUR CARDIAQUE\n\nEffectuer réfection de pansement de la loge de PM/DAI, tous les deux jours pendant 10 jours (plus si nécessaire), dimanche et jours fériés inclus, par une IDE à domicile.\n\nFil résorbable, pas de nécessité d'ablation des fils\n\nQSP 1 mois\n\n## AU TOTAL\n\nPatiente de 72 ans hospitalisée pour syncope en lien avec un bloc atrioventriculaire de haut degré sur l'ECG post-critique (BAV 2:1)\n\nImplantation d'un pace maker double chambre de marque ABBOTT.\n\nSuites simples.\n\n## Planification des soins / Suites à donner\n\n### Rendez-vous pris\n\n- 15/04/2025 à 12:00 : (--)\n- 29/09/2025 à 13:30 : (BCT ORTHOPTIE)\n- 29/09/2025 à 14:00 : (BCT CS OPHTALMOLOGIE)\n\n### Evénements recensés au cours de ce séjour :\n\n- Information du patient / de sa famille : Oui\n- Administration de produits sanguins labiles : Non\n- Administration de produits dérivés du sang : Non\n- Porteur / Contact BMR ou BHRe : Non\n- Inclusion dans un protocole de recherche : Non\n- Dispositif médical implantable permanent : Oui. PM Abbott\n- Conseils hygiéno-diététiques donnés : Non\n- Survenue d'événements indésirable : Non\n\n",
+      "footer": "Pat.:\n\nImprimé le 15/04/2025 17:11\n\nCRH SERVICE HMN CARDIO HC SI CARDIO - BATH 12E R",
+      "header": "ASSISTANCE PUBLIQUE HÔPITAUX DE PARIS",
+      "hyperlinks": [],
+      "tables": [],
+      "dimensions": {
+        "dpi": 200,
+        "height": 2338,
+        "width": 1654
+      }
+    },
+    {
+      "index": 5,
+      "images": [],
+      "markdown": "# Courrier non validé\n\nLe document a été remis au patient lors de sa sortie\n\nD. SMr\n\nPour assurer votre prise en charge, l'AP-HP s'engage à collecter vos données personnelles (ex. : nom, prénom, antécédents médicaux) dans des outils numériques hautement sécurisés et conformément à la réglementation applicable.\n\nPour optimiser leur activité, certains services sont susceptibles d'utiliser des outils d'intelligence artificielle, avec une validation humaine.\n\nPar ailleurs, certaines de vos données sont pseudonymisées (c'est-à-dire privées de toutes informations directement identifiantes) et rassemblées dans un entrepôt de données de santé (EDS), afin d'être réutilisées pour produire des indicateurs de pilotage de l'activité hospitalière, ou pour faire progresser la recherche sous réserve de l'avis du comité scientifique et éthique de l'EDS.\n\nPour information : retrouvez vos documents AP-HP sur le carnet de santé national Mon espace santé https://monespacesante.fr, ainsi que sur l'espace documentaire de votre Espace patient AP-HP https://mon.aphp.fr.\n\nPour plus d'informations sur le traitement de vos données personnelles et exercer vos droits, notamment d'opposition, rendez-vous sur https://www.aphp.fr/RGPD.\n\nCopie à :\n\nMadame\n\n",
+      "footer": "CRH SERVICE HMN CARDIO HC SI CARDIO - BATH 12E R",
+      "header": "ASSISTANCE PUBLIQUE HÔPITAUX DE PARIS",
+      "hyperlinks": [],
+      "tables": [],
+      "dimensions": {
+        "dpi": 200,
+        "height": 2338,
+        "width": 1654
+      }
+    }
+  ],
+  "model": "mistral-document-ai-2512",
+  "document_annotation": null,
+  "usage_info": {
+    "pages_processed": 6,
+    "doc_size_bytes": 2712377,
+    "pages_processed_annotation": 0
+  },
+  "content_filter_results": null
+}
