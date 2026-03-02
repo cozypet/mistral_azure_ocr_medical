@@ -1,3 +1,4 @@
 requests
 azure-identity
 pdf2image
+python-dotenv

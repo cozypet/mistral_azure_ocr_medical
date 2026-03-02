@@ -20,13 +20,18 @@ import os
 
 import requests
 from azure.identity import DefaultAzureCredential
+from dotenv import load_dotenv
 
-# --- Endpoints ----------------------------------------------------------
-DOCAI_ENDPOINT = "https://aphp-demo-resource.services.ai.azure.com/providers/mistral/azure/ocr"
-DOCAI_MODEL = "mistral-document-ai-2512"
+load_dotenv()
 
-LARGE_ENDPOINT = "https://aphp-demo-resource.services.ai.azure.com/models/chat/completions"
-LARGE_MODEL = "Mistral-Large-3"
+# --- Endpoints (loaded from .env) ----------------------------------------
+DOCAI_ENDPOINT = os.environ["DOCAI_ENDPOINT"]
+DOCAI_MODEL = os.environ["DOCAI_MODEL"]
+
+LARGE_ENDPOINT = os.environ["LARGE_ENDPOINT"]
+LARGE_MODEL = os.environ["LARGE_MODEL"]
+
+AZURE_TOKEN_SCOPE = os.environ.get("AZURE_TOKEN_SCOPE", "https://cognitiveservices.azure.com/.default")
 
 SAMPLES_DIR = os.path.join(os.path.dirname(__file__), "samples")
 OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "output")
@@ -41,88 +46,113 @@ pas, ne commente pas. Reproduis le texte tel quel, y compris les \
 éventuelles fautes d'orthographe présentes dans le document original."""
 
 COMBINED_CORRECTION_PROMPT = """\
-Tu es un vérificateur d'OCR. Ton UNIQUE rôle est de détecter les erreurs \
-introduites par le processus d'OCR, PAS de modifier le contenu du document.
+Tu es un correcteur d'OCR spécialisé dans les documents médicaux \
+(comptes-rendus, bilans biologiques, ordonnances, courriers médicaux).
 
 On te fournit :
 1. Le texte brut extrait par OCR (en markdown).
 2. L'image originale de la page.
 
-CE QUE TU DOIS CORRIGER (erreurs d'OCR uniquement) :
-- Caractères mal reconnus (ex: "1e" au lieu de "le", "rn" au lieu de "m", \
-"0" au lieu de "O", "é" au lieu de "e" ou inversement)
-- Mots fusionnés ou coupés par erreur (ex: "hospi talisation", "lepatient")
-- Accents manquants ou erronés introduits par l'OCR
-- Chiffres confondus avec des lettres et inversement
-- Ponctuation parasite ou manquante due à l'OCR
-- Espaces superflus ou manquants dus à l'OCR
+Ta tâche : renvoyer le texte OCR corrigé en ne modifiant QUE les erreurs \
+d'OCR. Conserve la structure markdown intacte.
 
-CE QUE TU NE DOIS JAMAIS FAIRE :
-- Ne reformule RIEN. Même si une phrase est mal écrite dans l'original, \
-conserve-la telle quelle.
-- Ne corrige PAS l'orthographe ou la grammaire du document original. \
-Si le document contient une faute, c'est la faute de l'auteur, pas de l'OCR.
-- N'ajoute RIEN qui ne soit pas visible dans l'image.
-- Ne supprime RIEN qui soit visible dans l'image.
-- N'embellis pas, ne restructure pas, ne résume pas.
-- Ne touche pas à la structure markdown.
+RÈGLE D'OR : compare le texte OCR mot par mot avec l'image. \
+Corrige UNIQUEMENT ce que l'OCR a mal lu. Ne touche à rien d'autre.
 
-MÉTHODE : Pour chaque mot du texte OCR, vérifie qu'il correspond exactement \
-à ce qui est écrit dans l'image. Si c'est identique, ne le signale pas. \
-Signale UNIQUEMENT les cas où l'OCR a produit un texte différent de l'image.
+Erreurs typiques d'OCR à corriger :
+- Caractères confondus : 1/l (l minuscule confondu avec 1), 0/O, rn/m, c1/cl/d
+- Mots coupés ("hospi talisation") ou fusionnés ("lepatient")
+- Accents perdus par l'OCR ("Mdecin" → "Médecin")
+- Unités médicales mal lues : "Téra/1" → "Téra/l" (l minuscule), \
+"g/d1" → "g/dl", "umol/l" → "µmol/l", "mmo1/l" → "mmol/l", \
+"U1/ml" → "Ul/ml", "109/l" → "10⁹/l"
+- Valeurs biologiques : "l43" → "143", "O,85" → "0,85"
+- Abréviations : "NES" → "NFS", "HbAlc" → "HbA1c"
+- ATTENTION : dans les unités, le "l" est presque toujours un l \
+minuscule (litre), pas un L majuscule. Si l'OCR écrit "1" (chiffre un) \
+là où l'image montre "l" (lettre l minuscule), corrige en "l" minuscule.
 
-Réponds UNIQUEMENT avec un tableau JSON de corrections.
-Chaque correction : {"old": "texte OCR erroné exact", "new": "texte visible dans l'image"}
-Si l'OCR est fidèle à l'image, réponds : []
+Ce que tu ne dois JAMAIS faire :
+- Ne corrige PAS l'orthographe ou la grammaire de l'auteur
+- Ne reformule rien, n'embellis rien
+- N'ajoute rien qui n'est pas dans l'image
+- Ne supprime rien qui est dans l'image
+- Si l'image dit "Tamoxifen", garde "Tamoxifen" (pas "Tamoxifène")
+- Si l'image dit "3ème", garde "3ème" (pas "3e")
+- Si l'image dit "Tel", garde "Tel" (pas "Tél")
 
-Exemple :
-[
-  {"old": "1e patient", "new": "le patient"},
-  {"old": "Mdecin", "new": "Médecin"},
-  {"old": "hospi talisation", "new": "hospitalisation"}
-]"""
+Réponds UNIQUEMENT avec le texte corrigé en markdown. Rien d'autre."""
 
 DASHBOARD_PROMPT = """\
 Tu es un assistant médical. On te fournit le texte OCR d'un document médical.
 
-Génère un tableau de bord synthétique en markdown avec les sections suivantes \
-(uniquement celles pertinentes pour le document) :
+Génère un tableau de bord synthétique en markdown pour qu'un médecin \
+comprenne le dossier en 30 secondes. N'inclus que les sections pertinentes.
 
-## 🏥 Informations patient
-- Nom, prénom, date de naissance, sexe, n° dossier/IPP
+## 🔑 En bref
+- Une phrase : qui, pourquoi, quand, conclusion principale
+- Ex: "Mme X, 78 ans, hospitalisée du 10 au 15/04 en réa pour choc \
+septique sur pneumopathie. Évolution favorable, sortie sous antibiothérapie."
 
-## 📋 Motif & contexte
-- Motif d'hospitalisation / de consultation / de courrier
-- Service, établissement, dates de séjour
+## 👤 Patient
+| Champ | Valeur |
+|-------|--------|
+| Nom | ... |
+| Date de naissance | ... |
+| Sexe | ... |
+| N° dossier / IPP | ... |
 
-## 🩺 Diagnostic(s)
-- Diagnostic principal et secondaires
+## 📋 Motif & séjour
+- Motif d'admission / consultation / courrier
+- Établissement, service, médecin référent
+- Dates clés (admission → événements importants → sortie)
+
+## 🩺 Diagnostics
+- **Principal** : ...
+- Associés : ...
+
+## ⚡ Conclusion / Conduite à tenir (CAT)
+- C'est la section la plus importante. Extrais-la du document \
+(souvent en fin de courrier). Restitue-la fidèlement.
+- Consignes de sortie, recommandations, surveillance demandée
+
+## 📊 Résultats anormaux
+- Liste UNIQUEMENT les valeurs hors normes (biologiques, imagerie)
+- Pour chaque valeur anormale, indique : paramètre, valeur, \
+unité, norme de référence si disponible, et ↑ ou ↓
+- Ne liste PAS les résultats normaux
+- Si un tableau de résultats est disponible, présente-le sous forme \
+de tableau en ne gardant que les lignes anormales
 
 ## 💊 Traitements
-- Médicaments, posologies, durées (sous forme de tableau si possible)
+- Distingue si possible : traitement d'ENTRÉE vs traitement de SORTIE
+- Mets en évidence les CHANGEMENTS (nouveau, arrêté, modifié)
+- Format tableau : | Médicament | Posologie | Remarque |
 
-## 📊 Résultats clés
-- Résultats biologiques, imagerie, examens notables
-
-## ⚠️ Points d'attention
-- Allergies, antécédents importants, alertes
+## ⚠️ Alertes
+- Allergies
+- Antécédents en lien avec le motif actuel (pas tout l'historique)
+- Contre-indications, interactions, points de vigilance
 
 ## 📆 Suivi
-- Consultations prévues, consignes, ordonnances
+- Prochains RDV, examens à programmer
+- Ordonnances de sortie
 
 Règles :
 - Extrais UNIQUEMENT les informations présentes dans le document.
 - N'invente rien, ne complète pas avec des connaissances externes.
-- Si une section n'a pas de données dans le document, ne l'inclus pas.
-- Utilise un format markdown clair, avec des tableaux quand c'est pertinent.
-- Sois concis : l'objectif est un aperçu rapide pour le médecin."""
+- Si une section n'a pas de données dans le document, omets-la.
+- Sois concis et structuré : tableaux > listes > paragraphes.
+- Écris directement en markdown brut. N'entoure JAMAIS ta réponse \
+de blocs de code (```markdown ou ```).
+- La section "En bref" est OBLIGATOIRE, même courte."""
 
 
 # --- Auth ----------------------------------------------------------------
 
 def get_token() -> str:
     credential = DefaultAzureCredential()
-    token = credential.get_token("https://cognitiveservices.azure.com/.default")
+    token = credential.get_token(AZURE_TOKEN_SCOPE)
     return token.token
 
 
@@ -254,20 +284,8 @@ def ocr_large_only(filepath: str, token: str) -> str:
 
 # --- Mode 3: Combined (DocAI + Large 3 correction) ----------------------
 
-def apply_corrections(text: str, corrections: list[dict]) -> tuple[str, list[dict]]:
-    """Apply a list of {old, new} corrections to text. Returns (corrected_text, applied)."""
-    applied = []
-    for c in corrections:
-        old = c.get("old", "")
-        new = c.get("new", "")
-        if old and old in text:
-            text = text.replace(old, new, 1)
-            applied.append(c)
-    return text, applied
-
-
-def ocr_combined(filepath: str, token: str) -> tuple[str, str, list[dict]]:
-    """Returns (docai_markdown, corrected_markdown, all_corrections)."""
+def ocr_combined(filepath: str, token: str) -> tuple[str, str]:
+    """Returns (docai_markdown, corrected_markdown)."""
     # Step 1 – Document AI OCR
     docai_result = ocr_docai(filepath, token)
     docai_md = extract_docai_markdown(docai_result)
@@ -293,7 +311,6 @@ def ocr_combined(filepath: str, token: str) -> tuple[str, str, list[dict]]:
 
     pages_md = docai_md.split("\n\n---\n\n")
     corrected_pages = []
-    all_corrections = []
 
     for i, (page_md, img_b64) in enumerate(
         zip(pages_md, docai_images, strict=False)
@@ -323,37 +340,23 @@ def ocr_combined(filepath: str, token: str) -> tuple[str, str, list[dict]]:
                 ],
             },
         ]
-        payload = {"model": LARGE_MODEL, "messages": messages, "max_tokens": 4096}
+        payload = {"model": LARGE_MODEL, "messages": messages, "max_tokens": 16384}
         resp = requests.post(
             LARGE_ENDPOINT, headers=_headers(token), json=payload, timeout=300
         )
         resp.raise_for_status()
-        raw_answer = resp.json()["choices"][0]["message"]["content"]
+        corrected_page = resp.json()["choices"][0]["message"]["content"]
 
-        # Parse corrections JSON from LLM response
-        try:
-            # Strip markdown code fences if present
-            answer = raw_answer.strip()
-            if answer.startswith("```"):
-                answer = answer.split("\n", 1)[1]
-                answer = answer.rsplit("```", 1)[0]
-            corrections = json.loads(answer)
-        except (json.JSONDecodeError, IndexError):
-            print(f"    [WARN] Page {i+1}: impossible de parser les corrections, page non modifiée")
-            corrections = []
+        # Strip markdown code fences if the LLM wraps the output
+        corrected_page = corrected_page.strip()
+        if corrected_page.startswith("```"):
+            corrected_page = corrected_page.split("\n", 1)[1]
+            corrected_page = corrected_page.rsplit("```", 1)[0].strip()
 
-        corrected_page, applied = apply_corrections(page_md, corrections)
         corrected_pages.append(corrected_page)
+        print(f"    Page {i+1}: corrigée")
 
-        if applied:
-            print(f"    Page {i+1}: {len(applied)} correction(s) appliquée(s)")
-            for c in applied:
-                print(f"      '{c['old']}' -> '{c['new']}'")
-            all_corrections.extend(applied)
-        else:
-            print(f"    Page {i+1}: aucune correction")
-
-    return docai_md, "\n\n---\n\n".join(corrected_pages), all_corrections
+    return docai_md, "\n\n---\n\n".join(corrected_pages)
 
 
 # --- Dashboard -----------------------------------------------------------
@@ -382,7 +385,11 @@ def generate_dashboard(ocr_markdown: str, token: str) -> str:
         LARGE_ENDPOINT, headers=_headers(token), json=payload, timeout=300
     )
     resp.raise_for_status()
-    dashboard = resp.json()["choices"][0]["message"]["content"]
+    dashboard = resp.json()["choices"][0]["message"]["content"].strip()
+    # Strip code fences if the LLM wraps the output despite the prompt
+    if dashboard.startswith("```"):
+        dashboard = dashboard.split("\n", 1)[1]
+        dashboard = dashboard.rsplit("```", 1)[0].strip()
     return DASHBOARD_DISCLAIMER + "\n" + dashboard
 
 
@@ -430,15 +437,12 @@ def process_file(pdf_path: str, mode: str, token: str, dashboard: bool = False):
         out_dir = os.path.join(OUTPUT_DIR, "combined")
         os.makedirs(out_dir, exist_ok=True)
         print("  Running Combined (DocAI + Large 3 correction) ...")
-        docai_md, corrected_md, corrections = ocr_combined(pdf_path, token)
+        docai_md, corrected_md = ocr_combined(pdf_path, token)
         # Also save raw docai for reference
         docai_dir = os.path.join(OUTPUT_DIR, "docai")
         os.makedirs(docai_dir, exist_ok=True)
         save_text(os.path.join(docai_dir, f"{name}.md"), docai_md)
         save_text(os.path.join(out_dir, f"{name}.md"), corrected_md)
-        if corrections:
-            save_json(os.path.join(out_dir, f"{name}_corrections.json"), corrections)
-            print(f"  -> combined/{name}_corrections.json ({len(corrections)} corrections)")
         print(f"  -> combined/{name}.md")
         best_md = corrected_md
 
