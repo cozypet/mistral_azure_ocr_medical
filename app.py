@@ -23,6 +23,7 @@ from collections import OrderedDict
 from typing import Dict, List, Optional, Tuple
 
 import gradio as gr
+from openai import AzureOpenAI
 
 import config
 from ocr_engine import OCRResult, process_pdf
@@ -49,6 +50,96 @@ _last_correction: Optional[CorrectionReport] = None
 _last_completeness: Optional[CompletenessReport] = None
 _last_analysis: Optional[AnalysisReport] = None
 _last_pdf_path: Optional[str] = None
+
+
+# ── Chat helpers ──────────────────────────────────────────────────────────────
+
+_chat_client: Optional[AzureOpenAI] = None
+
+
+def _get_chat_client() -> Optional[AzureOpenAI]:
+    """Return a cached AzureOpenAI client for the gpt-4.1 chat deployment."""
+    global _chat_client
+    if _chat_client is not None:
+        return _chat_client
+    if not config.CHAT_AZURE_ENDPOINT:
+        return None
+    if config.CHAT_API_KEY:
+        _chat_client = AzureOpenAI(
+            azure_endpoint=config.CHAT_AZURE_ENDPOINT,
+            api_key=config.CHAT_API_KEY,
+            api_version=config.CHAT_API_VERSION,
+        )
+        return _chat_client
+    try:
+        from ocr_engine import _get_azure_ad_token
+        token = _get_azure_ad_token()
+        if token:
+            _chat_client = AzureOpenAI(
+                azure_endpoint=config.CHAT_AZURE_ENDPOINT,
+                api_key=token,
+                api_version=config.CHAT_API_VERSION,
+            )
+            return _chat_client
+    except Exception as exc:
+        logger.warning("Azure AD token acquisition failed: %s", exc)
+    return None
+
+
+def _build_system_prompt() -> str:
+    """Build a system prompt that includes document context if available."""
+    base = (
+        "You are a helpful medical document assistant. You help users understand "
+        "their medical lab results, explain medical terminology, and answer questions "
+        "about healthcare documents that have been scanned and analyzed.\n"
+        "Be clear, accurate, and empathetic. When discussing lab values, always mention "
+        "reference ranges when available. If you're unsure about something, say so.\n"
+    )
+    if _last_analysis and _last_analysis.values:
+        lines = []
+        for v in _last_analysis.values:
+            status_str = v.status.value if v.status else "unknown"
+            ref = v.reference_range or "N/A"
+            lines.append(f"  {v.display_name}: {v.value} {v.unit} (ref: {ref}) -> {status_str}")
+        base += "\n--- EXTRACTED LAB VALUES ---\n" + "\n".join(lines) + "\n--- END LAB VALUES ---\n"
+    if _last_correction and _last_correction.corrected_text:
+        # Send a compact excerpt, not the full document
+        doc_text = _last_correction.corrected_text[:3000]
+        base += f"\n--- DOCUMENT EXCERPT ---\n{doc_text}\n--- END EXCERPT ---\n"
+    return base
+
+
+def _chat_completion(messages: list) -> str:
+    """Call the chat model via OpenAI SDK."""
+    client = _get_chat_client()
+    if client is None:
+        return "Chat is not configured. Set CHAT_AZURE_ENDPOINT and CHAT_API_KEY in .env."
+    try:
+        resp = client.chat.completions.create(
+            model=config.CHAT_MODEL,
+            messages=messages,
+            temperature=0.4,
+            max_tokens=1024,
+        )
+        return resp.choices[0].message.content
+    except Exception as exc:
+        logger.error("Chat request failed: %s", exc)
+        return f"Sorry, the chat service returned an error: {exc}"
+
+
+def chat_respond(message: str, history: list) -> Tuple[str, list]:
+    """Handle a user message and return (cleared input, updated history)."""
+    if not message.strip():
+        return "", history
+    api_messages = [{"role": "system", "content": _build_system_prompt()}]
+    for msg in history:
+        api_messages.append({"role": msg["role"], "content": msg["content"]})
+    api_messages.append({"role": "user", "content": message})
+    reply = _chat_completion(api_messages)
+    history.append({"role": "user", "content": message})
+    history.append({"role": "assistant", "content": reply})
+    return "", history
+
 
 # ── Style constants ───────────────────────────────────────────────────────────
 S = {
@@ -671,29 +762,19 @@ def _build_reference_html(analysis_report: AnalysisReport) -> str:
     html = f"""<div style="font-family:'Inter',sans-serif;color:{S['text']};">
     <h2 style="color:{S['text']};margin:0 0 12px;font-size:1.3em;">Document Reference Ranges</h2>
     <p style="color:{S['text_dim']};font-size:0.9em;margin-bottom:16px;">
-        Reference ranges as printed in the scanned document. Values compared against these ranges.
+        Reference ranges as printed in the scanned document.
     </p>"""
 
     categories = analysis_report.values_by_category()
     for cat_name, cat_values in categories.items():
         rows = ""
         for v in cat_values:
-            status_bg = {
-                ValueStatus.CRITICAL_LOW: S["red_bg"],
-                ValueStatus.CRITICAL_HIGH: S["red_bg"],
-                ValueStatus.LOW: S["amber_bg"],
-                ValueStatus.HIGH: S["amber_bg"],
-            }.get(v.status, "")
-            style = f'background:{status_bg};' if status_bg else ""
-
             doc_range = v.reference_range or "\u2014"
             rows += (
-                f'<tr style="{style}">'
+                f'<tr>'
                 f'<td style="padding:6px 10px;color:{S["text"]};font-weight:500;">{v.display_name}</td>'
                 f'<td style="padding:6px 10px;color:{S["text3"]};">{v.unit}</td>'
                 f'<td style="padding:6px 10px;color:{S["text"]};font-weight:600;">{doc_range}</td>'
-                f'<td style="padding:6px 10px;font-weight:700;color:white;">{v.value}</td>'
-                f'<td style="padding:6px 10px;">{_status_badge(v.status)}</td>'
                 f'</tr>'
             )
 
@@ -705,8 +786,6 @@ def _build_reference_html(analysis_report: AnalysisReport) -> str:
               <th style="padding:8px 10px;text-align:left;color:{S['text']};">Test</th>
               <th style="padding:8px 10px;text-align:left;color:{S['text']};">Unit</th>
               <th style="padding:8px 10px;text-align:left;color:{S['text']};">Document Range</th>
-              <th style="padding:8px 10px;text-align:left;color:{S['text']};">Value</th>
-              <th style="padding:8px 10px;text-align:left;color:{S['text']};">Status</th>
             </tr></thead>
             <tbody>{rows}</tbody>
           </table>
@@ -741,12 +820,42 @@ def _build_sidebyside_html(pdf_path: str, corrected_text: str) -> str:
 # MAIN PROCESSING
 # ═══════════════════════════════════════════════════════════════════════════════
 
-def process_document(pdf_file) -> Tuple[str, str, str, str, str, str]:
+def _chat_status_html(doc_loaded: bool, num_values: int = 0) -> str:
+    if doc_loaded:
+        return (
+            f'<div style="padding:14px 20px;background:linear-gradient(135deg,{S["blue_bg"]},{S["bg2"]});'
+            f'border:1px solid {S["blue_border"]};border-radius:12px;margin-bottom:8px;">'
+            f'<div style="display:flex;align-items:center;gap:12px;">'
+            f'<span style="font-size:1.6em;">🩺</span>'
+            f'<div style="flex:1;">'
+            f'<div style="font-weight:700;color:{S["text"]};font-size:1.15em;">Medical Document Assistant</div>'
+            f'<div style="color:{S["text_dim"]};font-size:0.9em;margin-top:2px;">'
+            f'Ask questions about your lab results, medical terms, or document content.</div></div>'
+            f'<div style="padding:6px 14px;border-radius:8px;font-size:0.85em;font-weight:600;'
+            f'background:{S["green_bg"]};color:{S["green"]};border:1px solid {S["green_border"]};">'
+            f'✅ Document loaded — {num_values} lab values ready</div></div></div>'
+        )
+    return (
+        f'<div style="padding:14px 20px;background:linear-gradient(135deg,{S["blue_bg"]},{S["bg2"]});'
+        f'border:1px solid {S["blue_border"]};border-radius:12px;margin-bottom:8px;">'
+        f'<div style="display:flex;align-items:center;gap:12px;">'
+        f'<span style="font-size:1.6em;">🩺</span>'
+        f'<div style="flex:1;">'
+        f'<div style="font-weight:700;color:{S["text"]};font-size:1.15em;">Medical Document Assistant</div>'
+        f'<div style="color:{S["text_dim"]};font-size:0.9em;margin-top:2px;">'
+        f'Ask questions about your lab results, medical terms, or document content.</div></div>'
+        f'<div style="padding:6px 14px;border-radius:8px;font-size:0.85em;font-weight:600;'
+        f'background:{S["amber_bg"]};color:{S["amber"]};border:1px solid {S["amber_border"]};">'
+        f'⚠ No document analyzed yet</div></div></div>'
+    )
+
+
+def process_document(pdf_file) -> Tuple[str, str, str, str, str, str, str]:
     """
     Main pipeline: PDF → OCR → Correction → Completeness → Analysis → Display.
 
     Returns:
-      (page_view_html, tables_html, sidebyside_html, quality_html, full_text, reference_html)
+      (page_view_html, tables_html, sidebyside_html, quality_html, full_text, reference_html, chat_status_html)
     """
     global _last_ocr, _last_correction, _last_completeness, _last_analysis, _last_pdf_path
 
@@ -759,12 +868,12 @@ def process_document(pdf_file) -> Tuple[str, str, str, str, str, str]:
             f"<p style='color:{S['text_dim']};text-align:center;padding:40px;'>"
             f"Upload a PDF to begin.</p>"
         )
-        return (empty, empty, empty, empty, "", empty)
+        return (empty, empty, empty, empty, "", empty, _chat_status_html(False))
 
     pdf_path = pdf_file.name if hasattr(pdf_file, "name") else str(pdf_file)
     if not os.path.isfile(pdf_path):
         err = f"<p style='color:{S['red']};'>File not found: {pdf_path}</p>"
-        return (err, err, err, err, "", err)
+        return (err, err, err, err, "", err, _chat_status_html(False))
 
     dest = os.path.join(config.UPLOAD_DIR, os.path.basename(pdf_path))
     shutil.copy2(pdf_path, dest)
@@ -800,8 +909,9 @@ def process_document(pdf_file) -> Tuple[str, str, str, str, str, str]:
         quality_html = _build_quality_html(ocr_result, correction_report, completeness_report)
         full_text = correction_report.corrected_text
         reference_html = _build_reference_html(analysis_report)
+        status_html = _chat_status_html(True, len(analysis_report.values))
 
-        return (page_view_html, tables_html, sidebyside_html, quality_html, full_text, reference_html)
+        return (page_view_html, tables_html, sidebyside_html, quality_html, full_text, reference_html, status_html)
 
     except Exception as exc:
         tb = traceback.format_exc()
@@ -823,7 +933,7 @@ def process_document(pdf_file) -> Tuple[str, str, str, str, str, str]:
             )
 
         pdf_html = _build_sidebyside_html(dest, "") if os.path.isfile(dest) else ""
-        return (error_html, error_html, pdf_html, error_html, "", error_html)
+        return (error_html, error_html, pdf_html, error_html, "", error_html, _chat_status_html(False))
 
 
 def load_sample(sample_name: str) -> Optional[str]:
@@ -865,6 +975,17 @@ textarea, input { background: #0f172a !important; color: #f1f5f9 !important; bor
 .prose table th { background: #334155 !important; color: #f1f5f9 !important; }
 .prose table td { color: #e2e8f0 !important; border-color: #475569 !important; }
 .prose strong { color: #f1f5f9 !important; }
+
+/* Chat UI styling */
+.chatbot { font-size: 1.05em !important; }
+.chatbot .message-row .message { font-size: 1.05em !important; line-height: 1.6 !important; }
+.chatbot .message-row .bot, .chatbot .message-row .assistant { background: #1e293b !important; color: #ffffff !important; border: 1px solid #334155 !important; border-radius: 14px !important; }
+.chatbot .message-row .user { background: linear-gradient(135deg, #1e40af, #3b82f6) !important; color: #ffffff !important; border-radius: 14px !important; }
+.chatbot .message-row .bot p, .chatbot .message-row .bot li, .chatbot .message-row .bot span,
+.chatbot .message-row .assistant p, .chatbot .message-row .assistant li, .chatbot .message-row .assistant span { color: #ffffff !important; font-size: 1.02em !important; }
+.chatbot .message-row .user p, .chatbot .message-row .user li, .chatbot .message-row .user span { color: #ffffff !important; font-size: 1.02em !important; }
+.chatbot .bubble-wrap { padding: 8px 16px !important; }
+.chatbot .message-row .message-content { padding: 14px 18px !important; }
 """
 
 EMPTY_MSG = (
@@ -920,14 +1041,11 @@ def build_app() -> gr.Blocks:
             # ── Main content area ─────────────────────────────────────────────
             with gr.Column(scale=4):
                 with gr.Tabs():
-                    with gr.Tab("Pages"):
-                        page_view = gr.HTML(value=EMPTY_MSG)
+                    with gr.Tab("Side-by-Side"):
+                        sidebyside_view = gr.HTML(value=EMPTY_MSG)
 
                     with gr.Tab("Tables & Lab Results"):
                         tables_view = gr.HTML(value=EMPTY_MSG)
-
-                    with gr.Tab("Side-by-Side"):
-                        sidebyside_view = gr.HTML(value=EMPTY_MSG)
 
                     with gr.Tab("OCR Quality"):
                         quality_view = gr.HTML(value=EMPTY_MSG)
@@ -942,8 +1060,51 @@ def build_app() -> gr.Blocks:
                     with gr.Tab("Reference Ranges"):
                         reference_view = gr.HTML(value=EMPTY_MSG)
 
+                    with gr.Tab("💬 Chat"):
+                        chat_status = gr.HTML(value=f"""
+                        <div style="padding:14px 20px;background:linear-gradient(135deg,{S['blue_bg']},{S['bg2']});
+                                    border:1px solid {S['blue_border']};border-radius:12px;margin-bottom:8px;">
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <span style="font-size:1.6em;">🩺</span>
+                                <div style="flex:1;">
+                                    <div style="font-weight:700;color:{S['text']};font-size:1.15em;">Medical Document Assistant</div>
+                                    <div style="color:{S['text_dim']};font-size:0.9em;margin-top:2px;">
+                                        Ask questions about your lab results, medical terms, or document content.
+                                    </div>
+                                </div>
+                                <div style="padding:6px 14px;border-radius:8px;font-size:0.85em;font-weight:600;
+                                            background:{S['amber_bg']};color:{S['amber']};border:1px solid {S['amber_border']};">
+                                    ⚠ No document analyzed yet
+                                </div>
+                            </div>
+                        </div>
+                        """)
+                        chatbot = gr.Chatbot(
+                            value=[],
+                            height=620,
+                            show_label=False,
+                            layout="bubble",
+                            placeholder="Upload &amp; analyze a document first, then ask me anything about your results…",
+                        )
+                        with gr.Row(equal_height=True):
+                            chat_input = gr.Textbox(
+                                placeholder="Type your question here…",
+                                show_label=False,
+                                scale=8,
+                                container=False,
+                                lines=2,
+                                max_lines=4,
+                            )
+                            chat_send = gr.Button("Send ➤", variant="primary", scale=1, min_width=100)
+                        with gr.Row():
+                            chat_clear = gr.Button("🗑️ Clear Chat", size="sm", scale=1)
+                            gr.HTML(f'<div style="flex:1;text-align:right;color:{S["text_dim"]};font-size:0.8em;padding:6px 0;">Uses existing OCR analysis — no re-scanning</div>')
+
+                    with gr.Tab("Pages"):
+                        page_view = gr.HTML(value=EMPTY_MSG)
+
         # ── Event handlers ────────────────────────────────────────────────────
-        outputs = [page_view, tables_view, sidebyside_view, quality_view, full_text, reference_view]
+        outputs = [page_view, tables_view, sidebyside_view, quality_view, full_text, reference_view, chat_status]
 
         def smart_process(pdf_file, sample_name):
             """Process uploaded file or selected sample."""
@@ -954,12 +1115,12 @@ def build_app() -> gr.Blocks:
                 if path:
                     return process_document(path)
                 err = f"<p style='color:{S['red']}'>Sample not found: {sample_name}</p>"
-                return (err,) * 5 + ("",)
+                return (err,) * 5 + ("",) + (_chat_status_html(False),)
             empty = (
                 f"<p style='color:{S['text_dim']};text-align:center;padding:40px;'>"
                 f"Upload a PDF or pick a sample first.</p>"
             )
-            return (empty,) * 5 + ("",)
+            return (empty,) * 5 + ("",) + (_chat_status_html(False),)
 
         process_btn.click(
             fn=smart_process,
@@ -970,24 +1131,35 @@ def build_app() -> gr.Blocks:
         def load_and_process(sample_name):
             logger.info("=== load_and_process called with: %r ===", sample_name)
             if not sample_name:
-                return (EMPTY_MSG,) * 5 + ("",)
+                return (EMPTY_MSG,) * 5 + ("",) + (_chat_status_html(False),)
             path = load_sample(sample_name)
             logger.info("load_sample returned: %r", path)
             if not path:
                 err = f"<p style='color:{S['red']}'>Sample not found: {sample_name}</p>"
-                return (err,) * 5 + ("",)
+                return (err,) * 5 + ("",) + (_chat_status_html(False),)
             return process_document(path)
 
-        # Bind both change and input events for maximum compatibility
+        # Bind change event only (not input — avoids duplicate triggers)
         sample_dropdown.change(
             fn=load_and_process,
             inputs=[sample_dropdown],
             outputs=outputs,
         )
-        sample_dropdown.input(
-            fn=load_and_process,
-            inputs=[sample_dropdown],
-            outputs=outputs,
+
+        # ── Chat event handlers ───────────────────────────────────────────────
+        chat_send.click(
+            fn=chat_respond,
+            inputs=[chat_input, chatbot],
+            outputs=[chat_input, chatbot],
+        )
+        chat_input.submit(
+            fn=chat_respond,
+            inputs=[chat_input, chatbot],
+            outputs=[chat_input, chatbot],
+        )
+        chat_clear.click(
+            fn=lambda: ([], ""),
+            outputs=[chatbot, chat_input],
         )
 
     return app
